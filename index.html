@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Koji's Knowledge Base</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans JP',sans-serif;background:#F8F6F1;color:#1B2A4A;min-height:100vh}
+
+/* Header */
+header{background:#1B2A4A;padding:0 24px;height:56px;display:flex;align-items:center;gap:12px;box-shadow:0 2px 8px rgba(27,42,74,.25)}
+.logo{color:#F8F6F1;font-weight:700;font-size:17px;letter-spacing:.05em;flex:1}
+.logo span{color:#7E9BD0;font-weight:400;font-size:13px;margin-left:8px}
+
+/* Hero */
+.hero{background:#1B2A4A;padding:32px 24px 40px;text-align:center}
+.hero h1{color:#F8F6F1;font-size:22px;font-weight:700;margin-bottom:8px}
+.hero p{color:#7E9BD0;font-size:13px;margin-bottom:24px}
+.search-wrap{max-width:480px;margin:0 auto;position:relative}
+.search-wrap input{width:100%;padding:12px 16px 12px 40px;border-radius:8px;border:none;font-size:14px;font-family:inherit;background:#fff;color:#1B2A4A;outline:none;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.search-wrap::before{content:'🔍';position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:15px;pointer-events:none}
+
+/* Main */
+main{max-width:860px;margin:0 auto;padding:28px 16px}
+
+/* Stats */
+.stats{display:flex;gap:12px;margin-bottom:24px;flex-wrap:wrap}
+.stat{background:#fff;border:1px solid #E0E8F5;border-radius:8px;padding:12px 18px;flex:1;min-width:100px;text-align:center}
+.stat-num{font-size:24px;font-weight:700;color:#1B2A4A}
+.stat-label{font-size:11px;color:#7E9BD0;margin-top:2px}
+
+/* Category filter */
+.cats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.cat-btn{padding:6px 14px;border-radius:20px;border:1.5px solid #D0DAF0;background:#fff;color:#5566AA;font-size:12px;font-weight:500;cursor:pointer;font-family:inherit;transition:all .15s}
+.cat-btn:hover{border-color:#1B2A4A;color:#1B2A4A}
+.cat-btn.active{background:#1B2A4A;color:#F8F6F1;border-color:#1B2A4A}
+
+/* Cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.card{background:#fff;border:1px solid #E0E8F5;border-radius:10px;padding:18px;cursor:pointer;transition:box-shadow .15s,transform .15s;text-decoration:none;display:block;color:inherit}
+.card:hover{box-shadow:0 4px 16px rgba(27,42,74,.12);transform:translateY(-2px)}
+.card-cat{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px;padding:2px 8px;border-radius:4px;display:inline-block}
+.card-title{font-size:15px;font-weight:700;margin-bottom:6px;color:#1B2A4A;line-height:1.4}
+.card-desc{font-size:12px;color:#7E9BD0;line-height:1.6;margin-bottom:10px}
+.card-meta{display:flex;align-items:center;gap:8px;font-size:11px;color:#A0AABB}
+.card-tag{background:#EAF0FB;color:#5566AA;border-radius:3px;padding:1px 6px;font-size:10px;font-weight:500}
+.empty{text-align:center;padding:48px;color:#A0AABB;display:none}
+.empty.show{display:block}
+
+/* Category colors */
+.cat-infra{background:#EAF0FB;color:#1B4E7A}
+.cat-dev{background:#E1F5EE;color:#0F5C3A}
+.cat-tool{background:#FEF3E2;color:#7A4A00}
+.cat-other{background:#F0F0F5;color:#44446A}
+
+/* Footer */
+footer{text-align:center;padding:32px;font-size:12px;color:#A0AABB;border-top:1px solid #E0E8F5;margin-top:40px}
+
+/* No-result */
+#no-result{display:none;text-align:center;padding:48px;color:#A0AABB}
+</style>
+</head>
+<body>
+
+<header>
+  <span class="logo">📚 Koji's Knowledge Base <span>学習ノート置き場</span></span>
+</header>
+
+<div class="hero">
+  <h1>自分専用の技術ナレッジベース</h1>
+  <p>学んだことをHTMLファイルで記録・整理していく場所</p>
+  <div class="search-wrap">
+    <input type="text" id="search" placeholder="記事を検索..." oninput="filterCards()">
+  </div>
+</div>
+
+<main>
+  <!-- 統計 -->
+  <div class="stats">
+    <div class="stat"><div class="stat-num" id="total-count">0</div><div class="stat-label">総記事数</div></div>
+    <div class="stat"><div class="stat-num" id="infra-count">0</div><div class="stat-label">インフラ</div></div>
+    <div class="stat"><div class="stat-num" id="dev-count">0</div><div class="stat-label">開発</div></div>
+    <div class="stat"><div class="stat-num" id="tool-count">0</div><div class="stat-label">ツール</div></div>
+  </div>
+
+  <!-- カテゴリフィルター -->
+  <div class="cats">
+    <button class="cat-btn active" onclick="setCategory('all', this)">すべて</button>
+    <button class="cat-btn" onclick="setCategory('infra', this)">🖥 インフラ</button>
+    <button class="cat-btn" onclick="setCategory('dev', this)">💻 開発</button>
+    <button class="cat-btn" onclick="setCategory('tool', this)">🔧 ツール・サービス</button>
+    <button class="cat-btn" onclick="setCategory('other', this)">📝 その他</button>
+  </div>
+
+  <!-- カード一覧 -->
+  <div class="cards" id="cards"></div>
+  <div id="no-result">検索結果がありません</div>
+</main>
+
+<footer>Koji's Knowledge Base — 学んだことを記録する場所</footer>
+
+<script>
+// ============================================================
+// 記事リスト
+// 新しい記事を追加するときはここに1行追加するだけ！
+// ============================================================
+const articles = [
+  {
+    title: "発注記録アプリ 構成図",
+    desc: "GitHub・Vercel・Supabase・OpenAI APIの関係、各ファイルの役割をインタラクティブに解説",
+    category: "infra",
+    tags: ["Vercel", "Supabase", "React", "OpenAI"],
+    date: "2026-06-21",
+    file: "pages/order-tracker-architecture.html"
+  },
+  {
+    title: "発注記録アプリ デプロイ手順まとめ",
+    desc: "GitHub・Vercel・Supabaseを使ったWebアプリのデプロイ手順と、つまずいたポイントの解決策",
+    category: "infra",
+    tags: ["Git", "Vercel", "Supabase", "Chromebook"],
+    date: "2026-06-13",
+    file: "pages/deploy-notes.html"
+  },
+  // ここに記事を追加していく
+  // {
+  //   title: "記事タイトル",
+  //   desc: "説明文",
+  //   category: "infra" or "dev" or "tool" or "other",
+  //   tags: ["タグ1", "タグ2"],
+  //   date: "YYYY-MM-DD",
+  //   file: "pages/ファイル名.html"
+  // },
+];
+
+// ============================================================
+const catLabel = { infra:"🖥 インフラ", dev:"💻 開発", tool:"🔧 ツール", other:"📝 その他" };
+const catClass = { infra:"cat-infra", dev:"cat-dev", tool:"cat-tool", other:"cat-other" };
+
+let currentCat = "all";
+
+function renderCards() {
+  const q = document.getElementById("search").value.trim().toLowerCase();
+  const container = document.getElementById("cards");
+  const noResult = document.getElementById("no-result");
+
+  const filtered = articles.filter(a => {
+    const matchCat = currentCat === "all" || a.category === currentCat;
+    const matchQ = !q || a.title.toLowerCase().includes(q) || a.desc.toLowerCase().includes(q) || a.tags.some(t => t.toLowerCase().includes(q));
+    return matchCat && matchQ;
+  });
+
+  container.innerHTML = filtered.map(a => `
+    <a class="card" href="${a.file}">
+      <span class="card-cat ${catClass[a.category]}">${catLabel[a.category]}</span>
+      <div class="card-title">${a.title}</div>
+      <div class="card-desc">${a.desc}</div>
+      <div class="card-meta">
+        <span>${a.date}</span>
+        ${a.tags.map(t => `<span class="card-tag">${t}</span>`).join("")}
+      </div>
+    </a>
+  `).join("");
+
+  noResult.style.display = filtered.length === 0 ? "block" : "none";
+}
+
+function filterCards() { renderCards(); }
+
+function setCategory(cat, btn) {
+  currentCat = cat;
+  document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  renderCards();
+}
+
+function updateStats() {
+  document.getElementById("total-count").textContent = articles.length;
+  document.getElementById("infra-count").textContent = articles.filter(a => a.category === "infra").length;
+  document.getElementById("dev-count").textContent = articles.filter(a => a.category === "dev").length;
+  document.getElementById("tool-count").textContent = articles.filter(a => a.category === "tool").length;
+}
+
+updateStats();
+renderCards();
+</script>
+</body>
+</html>
