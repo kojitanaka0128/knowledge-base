@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>発注記録アプリ 構成図 | Koji's Knowledge Base</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans JP',sans-serif;background:#F8F6F1;color:#1B2A4A;min-height:100vh}
+header{background:#1B2A4A;padding:0 24px;height:56px;display:flex;align-items:center;gap:12px;box-shadow:0 2px 8px rgba(27,42,74,.25)}
+.back{color:#7E9BD0;font-size:13px;text-decoration:none;display:flex;align-items:center;gap:4px;transition:color .15s}
+.back:hover{color:#F8F6F1}
+.header-title{color:#F8F6F1;font-weight:700;font-size:15px;flex:1}
+.page-hero{background:#1B2A4A;padding:24px;border-bottom:1px solid #253A63}
+.page-hero h1{color:#F8F6F1;font-size:20px;font-weight:700;margin-bottom:4px}
+.page-hero p{color:#7E9BD0;font-size:12px}
+.page-meta{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.meta-tag{background:#253A63;color:#7E9BD0;border-radius:4px;padding:2px 8px;font-size:11px}
+main{max-width:900px;margin:0 auto;padding:28px 16px}
+
+/* 以下は構成図のスタイル */
+.section-title{font-size:12px;font-weight:700;color:#7E9BD0;text-transform:uppercase;letter-spacing:.1em;margin-bottom:12px;margin-top:28px}
+.section-title:first-child{margin-top:0}
+.arch{display:grid;grid-template-columns:1fr 40px 1fr 40px 1fr 40px 1fr;align-items:center;gap:4px;margin-bottom:16px}
+.service{background:#fff;border:1.5px solid #E0E8F5;border-radius:10px;padding:14px 12px;text-align:center;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.service:hover{border-color:#1B2A4A;box-shadow:0 0 0 3px #EAF0FB}
+.service.active{border-color:#1B2A4A;box-shadow:0 0 0 3px #EAF0FB;background:#EAF0FB}
+.svc-icon{font-size:22px;margin-bottom:6px}
+.svc-name{font-size:13px;font-weight:700;color:#1B2A4A}
+.svc-role{font-size:11px;color:#7E9BD0;margin-top:2px}
+.arrow{text-align:center;color:#A0AABB;font-size:18px;user-select:none}
+.detail{background:#fff;border:1px solid #E0E8F5;border-radius:10px;padding:16px 18px;margin-bottom:24px;min-height:80px}
+.detail h3{font-size:15px;font-weight:700;margin-bottom:8px}
+.detail p{font-size:13px;color:#556688;line-height:1.7}
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:4px;background:#EAF0FB;color:#1B4E7A;margin-right:4px;margin-top:8px}
+.tag.g{background:#E1F5EE;color:#0F5C3A}
+.tag.w{background:#FEF3E2;color:#7A4A00}
+
+.files-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-bottom:16px}
+.file-card{background:#fff;border:1px solid #E0E8F5;border-radius:8px;padding:12px;cursor:pointer;transition:border-color .15s}
+.file-card:hover{border-color:#7E9BD0}
+.file-card.active{border-color:#1B2A4A;background:#EAF0FB}
+.file-name{font-size:12px;font-weight:700;font-family:monospace;margin-bottom:3px;color:#1B2A4A}
+.file-path{font-size:10px;color:#A0AABB;margin-bottom:6px}
+.file-short{font-size:11px;color:#7E9BD0;line-height:1.5}
+.badge{display:inline-block;font-size:10px;padding:1px 6px;border-radius:3px;margin-right:3px;margin-top:4px;font-weight:700}
+.badge.blue{background:#EAF0FB;color:#1B4E7A}
+.badge.green{background:#E1F5EE;color:#0F5C3A}
+.badge.amber{background:#FEF3E2;color:#7A4A00}
+.file-detail{display:none;margin-top:10px;padding:14px;background:#F8F6F1;border-radius:8px;border:1px solid #E0E8F5}
+.file-detail.show{display:block}
+.file-detail h4{font-size:13px;font-weight:700;margin-bottom:6px}
+.file-detail p{font-size:12px;color:#556688;line-height:1.7}
+.file-detail pre{font-size:11px;font-family:monospace;background:#fff;border:1px solid #E0E8F5;border-radius:4px;padding:8px;margin-top:8px;overflow-x:auto;line-height:1.6;color:#556688}
+
+.flow-wrap{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.flow-step{background:#fff;border:1px solid #E0E8F5;border-radius:8px;padding:10px 14px;font-size:12px;min-width:120px}
+.fs-num{font-size:10px;color:#7E9BD0;margin-bottom:2px}
+.fs-title{font-weight:700;font-size:13px;margin-bottom:2px}
+.fs-sub{font-size:11px;color:#7E9BD0}
+.flow-arr{color:#A0AABB;font-size:16px}
+.warn-box{background:#FEF3E2;border:1px solid #F5C88A;border-radius:8px;padding:12px;margin-bottom:12px}
+.ok-box{background:#E1F5EE;border:1px solid #8ADCB5;border-radius:8px;padding:12px;margin-bottom:24px}
+.box-label{font-size:11px;font-weight:700;margin-bottom:6px}
+.box-mono{font-size:11px;font-family:monospace;color:#556688;line-height:1.7}
+
+.change-flow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.cs{background:#fff;border:1px solid #E0E8F5;border-radius:8px;padding:10px 14px;font-size:12px;text-align:center}
+.cs-num{font-size:10px;color:#7E9BD0;margin-bottom:2px}
+.cs-title{font-weight:700;font-size:12px}
+.cs-sub{font-size:10px;color:#7E9BD0}
+.cs.last{background:#E1F5EE;border-color:#8ADCB5}
+</style>
+</head>
+<body>
+
+<header>
+  <a class="back" href="../index.html">← ナレッジ一覧に戻る</a>
+  <span class="header-title">発注記録アプリ 構成図</span>
+</header>
+
+<div class="page-hero">
+  <h1>発注記録アプリ 構成図</h1>
+  <p>GitHub・Vercel・Supabase・OpenAI APIの関係と、各ファイルの役割</p>
+  <div class="page-meta">
+    <span class="meta-tag">🖥 インフラ</span>
+    <span class="meta-tag">Vercel</span>
+    <span class="meta-tag">Supabase</span>
+    <span class="meta-tag">React</span>
+    <span class="meta-tag">OpenAI</span>
+    <span class="meta-tag">2026-06-21</span>
+  </div>
+</div>
+
+<main>
+
+  <!-- サービス構成 -->
+  <div class="section-title">サービス構成 — クリックして詳細を確認</div>
+  <div class="arch">
+    <div class="service" id="svc-github" onclick="showService('github')">
+      <div class="svc-icon">🐙</div>
+      <div class="svc-name">GitHub</div>
+      <div class="svc-role">コード保管</div>
+    </div>
+    <div class="arrow">→</div>
+    <div class="service" id="svc-vercel" onclick="showService('vercel')">
+      <div class="svc-icon">▲</div>
+      <div class="svc-name">Vercel</div>
+      <div class="svc-role">公開・配信</div>
+    </div>
+    <div class="arrow">⇄</div>
+    <div class="service" id="svc-supabase" onclick="showService('supabase')">
+      <div class="svc-icon">🗄</div>
+      <div class="svc-name">Supabase</div>
+      <div class="svc-role">データベース</div>
+    </div>
+    <div class="arrow">⇄</div>
+    <div class="service" id="svc-openai" onclick="showService('openai')">
+      <div class="svc-icon">🤖</div>
+      <div class="svc-name">OpenAI API</div>
+      <div class="svc-role">画像OCR</div>
+    </div>
+  </div>
+  <div class="detail" id="detail-box">
+    <p style="color:#A0AABB;font-size:13px">上のサービスをクリックすると詳しい説明が表示されます</p>
+  </div>
+
+  <!-- データの流れ -->
+  <div class="section-title">データの流れ — 伝票を登録するとき</div>
+  <div class="flow-wrap">
+    <div class="flow-step"><div class="fs-num">① ブラウザ</div><div class="fs-title">入力フォーム</div><div class="fs-sub">App.jsxが画面表示</div></div>
+    <div class="flow-arr">→</div>
+    <div class="flow-step"><div class="fs-num">② Supabase</div><div class="fs-title">DB保存</div><div class="fs-sub">ordersテーブルに書込</div></div>
+    <div class="flow-arr">→</div>
+    <div class="flow-step"><div class="fs-num">③ 他の端末</div><div class="fs-title">8秒後に同期</div><div class="fs-sub">ポーリングで自動取得</div></div>
+  </div>
+
+  <div class="section-title" style="margin-top:16px">データの流れ — 伝票画像をOCRするとき</div>
+  <div class="flow-wrap">
+    <div class="flow-step"><div class="fs-num">① 伝票写真</div><div class="fs-title">画像アップロード</div><div class="fs-sub">App.jsxが受け取る</div></div>
+    <div class="flow-arr">→</div>
+    <div class="flow-step"><div class="fs-num">② Vercel関数</div><div class="fs-title">api/ocr.js</div><div class="fs-sub">サーバー側で処理</div></div>
+    <div class="flow-arr">→</div>
+    <div class="flow-step"><div class="fs-num">③ OpenAI</div><div class="fs-title">gpt-4o-mini</div><div class="fs-sub">番号・日付を読取</div></div>
+    <div class="flow-arr">→</div>
+    <div class="flow-step"><div class="fs-num">④ 自動入力</div><div class="fs-title">フォームに反映</div><div class="fs-sub">修正して登録</div></div>
+  </div>
+
+  <!-- ファイル一覧 -->
+  <div class="section-title">GitHubに上がっているファイル — クリックして詳細を確認</div>
+  <div class="files-grid">
+    <div class="file-card" id="fc-appjsx" onclick="toggleFile('appjsx')">
+      <div class="file-name">App.jsx</div><div class="file-path">src/App.jsx</div>
+      <div class="file-short">アプリ本体。全画面・全機能がここに</div>
+      <span class="badge blue">React</span><span class="badge amber">最重要</span>
+    </div>
+    <div class="file-card" id="fc-mainjsx" onclick="toggleFile('mainjsx')">
+      <div class="file-name">main.jsx</div><div class="file-path">src/main.jsx</div>
+      <div class="file-short">Reactの起動スクリプト</div>
+      <span class="badge blue">React</span>
+    </div>
+    <div class="file-card" id="fc-supabase" onclick="toggleFile('supabasejs')">
+      <div class="file-name">supabase.js</div><div class="file-path">src/supabase.js</div>
+      <div class="file-short">Supabaseへの接続設定</div>
+      <span class="badge green">DB接続</span>
+    </div>
+    <div class="file-card" id="fc-ocrjs" onclick="toggleFile('ocrjs')">
+      <div class="file-name">ocr.js</div><div class="file-path">api/ocr.js</div>
+      <div class="file-short">OpenAI APIを呼ぶサーバー関数</div>
+      <span class="badge amber">Vercel関数</span>
+    </div>
+    <div class="file-card" id="fc-indexhtml" onclick="toggleFile('indexhtml')">
+      <div class="file-name">index.html</div><div class="file-path">index.html</div>
+      <div class="file-short">アプリの入口となるHTML</div>
+      <span class="badge blue">HTML</span>
+    </div>
+    <div class="file-card" id="fc-pkg" onclick="toggleFile('pkg')">
+      <div class="file-name">package.json</div><div class="file-path">package.json</div>
+      <div class="file-short">アプリの設計書・ライブラリ一覧</div>
+      <span class="badge green">設定</span>
+    </div>
+    <div class="file-card" id="fc-vite" onclick="toggleFile('vite')">
+      <div class="file-name">vite.config.js</div><div class="file-path">vite.config.js</div>
+      <div class="file-short">ViteでReactを使う設定</div>
+      <span class="badge green">設定</span>
+    </div>
+    <div class="file-card" id="fc-gitignore" onclick="toggleFile('gitignore')">
+      <div class="file-name">.gitignore</div><div class="file-path">.gitignore</div>
+      <div class="file-short">GitHubにあげないファイルを指定</div>
+      <span class="badge amber">セキュリティ</span>
+    </div>
+  </div>
+
+  <div class="file-detail" id="fd-appjsx"><h4>src/App.jsx — アプリ本体</h4><p>このファイル1つに、アプリのすべての画面と機能が書かれています。新規登録フォーム、全件一覧、月別確認の3タブ、印鑑スタンプアニメーション、OCR画像アップロード、按分計算、CSV出力、削除確認モーダルなどを含みます。Supabaseにデータを読み書きする処理もここにあります。8秒ごとに自動で最新データを取得（ポーリング）します。</p><pre>const { data } = await supabase
+  .from('orders')
+  .select('*')
+  .order('order_date', { ascending: false })</pre></div>
+
+  <div class="file-detail" id="fd-mainjsx"><h4>src/main.jsx — Reactの起動スクリプト</h4><p>index.htmlの中にある &lt;div id="root"&gt; という空の箱に、App.jsxで作った画面を流し込む役割だけを持つファイルです。ほぼ変更することはありません。</p><pre>ReactDOM.createRoot(document.getElementById('root'))
+  .render(&lt;App /&gt;)</pre></div>
+
+  <div class="file-detail" id="fd-supabasejs"><h4>src/supabase.js — Supabase接続設定</h4><p>SupabaseのURLとAPIキーを.env.localから読み込み、接続クライアントを作成します。APIキーは環境変数から取得するためコードには直接書かれていません（セキュリティのため）。</p><pre>const url = import.meta.env.VITE_SUPABASE_URL
+const key = import.meta.env.VITE_SUPABASE_ANON_KEY
+export const supabase = createClient(url, key)</pre></div>
+
+  <div class="file-detail" id="fd-ocrjs"><h4>api/ocr.js — OpenAI OCRサーバー関数</h4><p>Vercelの「サーバーレス関数」として動作します。ブラウザから送られた伝票画像を受け取り、OpenAIのgpt-4o-miniに送信して伝票番号・発注日・案件名を読み取り結果を返します。OpenAI APIキーはVercelの環境変数に保管されており、ブラウザからは見えません。</p><pre>const response = await fetch(
+  'https://api.openai.com/v1/chat/completions',
+  { body: JSON.stringify({ model: 'gpt-4o-mini', ... }) }
+)</pre></div>
+
+  <div class="file-detail" id="fd-indexhtml"><h4>index.html — アプリの入口</h4><p>ブラウザが最初に読み込むファイルです。中身はほぼ空で、&lt;div id="root"&gt; という箱とmain.jsxを読み込む&lt;script&gt;タグだけが書かれています。</p><pre>&lt;div id="root"&gt;&lt;/div&gt;
+&lt;script type="module" src="/src/main.jsx"&gt;&lt;/script&gt;</pre></div>
+
+  <div class="file-detail" id="fd-pkg"><h4>package.json — アプリの設計書</h4><p>アプリの名前・バージョン、使用するライブラリの一覧、よく使うコマンドのショートカット（npm run dev など）が書かれています。</p><pre>"dependencies": {
+  "@supabase/supabase-js": "^2.43.0",
+  "react": "^18.3.1"
+}</pre></div>
+
+  <div class="file-detail" id="fd-vite"><h4>vite.config.js — Viteの設定</h4><p>「ViteでReactを使いますよ」という宣言だけが書かれたたった3行のファイルです。</p><pre>export default defineConfig({
+  plugins: [react()],
+})</pre></div>
+
+  <div class="file-detail" id="fd-gitignore"><h4>.gitignore — GitHubにあげないファイルの指定</h4><p>APIキーが入っている.env.localと、容量が大きいnode_modulesフォルダを除外しています。これがないとAPIキーが公開され悪用される危険があります。</p><pre>node_modules
+dist
+.env.local</pre></div>
+
+  <!-- GitHubにないファイル -->
+  <div class="section-title">GitHubにない重要ファイル（ローカル・Vercelで管理）</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:24px">
+    <div class="warn-box">
+      <div class="box-label" style="color:#7A4A00">⚠ .env.local（ローカルのみ）</div>
+      <div class="box-mono">VITE_SUPABASE_URL=https://xxxx.supabase.co<br>VITE_SUPABASE_ANON_KEY=eyJ...<br><br>セキュリティのためGitHubには<br>絶対にあげない</div>
+    </div>
+    <div class="ok-box">
+      <div class="box-label" style="color:#0F5C3A">✓ Vercel 環境変数（本番用）</div>
+      <div class="box-mono">VITE_SUPABASE_URL<br>VITE_SUPABASE_ANON_KEY<br>OPENAI_API_KEY<br><br>Vercel管理画面で安全に保管</div>
+    </div>
+  </div>
+
+  <!-- コード変更の流れ -->
+  <div class="section-title">コードを変更したときの流れ</div>
+  <div class="change-flow">
+    <div class="cs"><div class="cs-num">①</div><div class="cs-title">コードを編集</div><div class="cs-sub">Linux上のファイル</div></div>
+    <div class="flow-arr">→</div>
+    <div class="cs"><div class="cs-num">②</div><div class="cs-title">git push</div><div class="cs-sub">git add .<br>git commit<br>git push</div></div>
+    <div class="flow-arr">→</div>
+    <div class="cs"><div class="cs-num">③</div><div class="cs-title">GitHub更新</div><div class="cs-sub">コードが保存</div></div>
+    <div class="flow-arr">→</div>
+    <div class="cs"><div class="cs-num">④</div><div class="cs-title">Vercel自動検知</div><div class="cs-sub">デプロイ開始</div></div>
+    <div class="flow-arr">→</div>
+    <div class="cs last"><div class="cs-num">⑤</div><div class="cs-title">公開URLに反映</div><div class="cs-sub">数分後に全員に届く</div></div>
+  </div>
+
+</main>
+
+<script>
+const serviceData = {
+  github:{title:'🐙 GitHub — コードの保管場所',body:'プログラマーが書いたコードを保管するクラウドサービスです。Gitという仕組みで「いつ・誰が・何を変更したか」の履歴が残ります。今回はorder-trackerというプライベートリポジトリに8つのファイルが保管されています。Vercelと連携しており、git pushするとVercelが自動でデプロイを開始します。',tags:[{l:'ソースコード管理',c:''},{l:'プライベートリポジトリ',c:'g'},{l:'自動デプロイのトリガー',c:'w'}]},
+  vercel:{title:'▲ Vercel — アプリの公開・配信',body:'GitHubのコードを受け取り、ビルド（React→HTMLに変換）してインターネットに公開するサービスです。URLを知っていれば誰でもどの端末からでもアクセスできます。api/ocr.jsはVercel上で「サーバーレス関数」として実行され、OpenAI APIとの通信を担います。',tags:[{l:'ホスティング',c:''},{l:'サーバーレス関数（api/ocr.js）',c:'w'},{l:'環境変数の管理',c:'g'}]},
+  supabase:{title:'🗄 Supabase — データベース',body:'PostgreSQLというデータベースをクラウドで提供するサービスです。発注記録データ（伝票番号・日付・金額・案件名・按分比など）がordersテーブルに保存されます。App.jsxからsupabase-jsライブラリを使って直接読み書きします。8秒ごとにポーリングすることで複数端末でリアルタイムに同期します。東京リージョンで動作中。',tags:[{l:'PostgreSQL',c:'g'},{l:'東京リージョン',c:''},{l:'リアルタイム共有',c:'w'}]},
+  openai:{title:'🤖 OpenAI API — 画像OCR',body:'gpt-4o-miniモデルを使い、伝票の写真から伝票番号・発注日・案件名を読み取ります。ブラウザからVercelのapi/ocr.jsに画像を送り、そこからOpenAI APIに転送される仕組みです（APIキーをブラウザに露出させないため）。従量課金制で1回の読み取りあたり約0.01〜0.02ドル程度のコストがかかります。',tags:[{l:'gpt-4o-mini',c:''},{l:'画像→テキスト変換',c:'w'},{l:'従量課金',c:'g'}]}
+}
+let activeService=null
+function showService(key){
+  if(activeService)document.getElementById('svc-'+activeService).classList.remove('active')
+  activeService=key
+  document.getElementById('svc-'+key).classList.add('active')
+  const d=serviceData[key]
+  const tags=d.tags.map(t=>`<span class="tag ${t.c}">${t.l}</span>`).join('')
+  document.getElementById('detail-box').innerHTML=`<h3>${d.title}</h3><p>${d.body}</p><div style="margin-top:8px">${tags}</div>`
+}
+const fileMap={appjsx:'fd-appjsx',mainjsx:'fd-mainjsx',supabasejs:'fd-supabasejs',ocrjs:'fd-ocrjs',indexhtml:'fd-indexhtml',pkg:'fd-pkg',vite:'fd-vite',gitignore:'fd-gitignore'}
+const cardMap={appjsx:'fc-appjsx',mainjsx:'fc-mainjsx',supabasejs:'fc-supabase',ocrjs:'fc-ocrjs',indexhtml:'fc-indexhtml',pkg:'fc-pkg',vite:'fc-vite',gitignore:'fc-gitignore'}
+let activeFile=null
+function toggleFile(key){
+  if(activeFile&&activeFile!==key){document.getElementById(fileMap[activeFile]).classList.remove('show');document.getElementById(cardMap[activeFile]).classList.remove('active')}
+  const panel=document.getElementById(fileMap[key]),card=document.getElementById(cardMap[key])
+  if(activeFile===key){panel.classList.remove('show');card.classList.remove('active');activeFile=null}
+  else{panel.classList.add('show');card.classList.add('active');activeFile=key;setTimeout(()=>panel.scrollIntoView({behavior:'smooth',block:'nearest'}),50)}
+}
+</script>
+</body>
+</html>

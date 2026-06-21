@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ファイル関係図 | Koji's Knowledge Base</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans JP',sans-serif;background:#F8F6F1;color:#1B2A4A;min-height:100vh}
+header{background:#1B2A4A;padding:0 24px;height:56px;display:flex;align-items:center;gap:12px;box-shadow:0 2px 8px rgba(27,42,74,.25)}
+.back{color:#7E9BD0;font-size:13px;text-decoration:none;display:flex;align-items:center;gap:4px}
+.back:hover{color:#F8F6F1}
+.header-title{color:#F8F6F1;font-weight:700;font-size:15px;flex:1}
+.page-hero{background:#1B2A4A;padding:24px;border-bottom:1px solid #253A63}
+.page-hero h1{color:#F8F6F1;font-size:20px;font-weight:700;margin-bottom:4px}
+.page-hero p{color:#7E9BD0;font-size:12px}
+.page-meta{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.meta-tag{background:#253A63;color:#7E9BD0;border-radius:4px;padding:2px 8px;font-size:11px}
+main{max-width:980px;margin:0 auto;padding:28px 16px}
+.section-title{font-size:12px;font-weight:700;color:#7E9BD0;text-transform:uppercase;letter-spacing:.1em;margin-bottom:16px;margin-top:32px;padding-bottom:6px;border-bottom:1px solid #E0E8F5}
+.section-title:first-child{margin-top:0}
+
+/* ── Flow diagram ── */
+.flow-diagram{background:#fff;border:1px solid #E0E8F5;border-radius:12px;padding:24px;margin-bottom:8px;overflow-x:auto}
+.flow-row{display:flex;align-items:center;gap:0;min-width:700px}
+.flow-node{border-radius:10px;padding:12px 14px;text-align:center;min-width:120px;flex-shrink:0;cursor:pointer;transition:box-shadow .15s,transform .15s;position:relative}
+.flow-node:hover{transform:translateY(-2px)}
+.flow-node.active{box-shadow:0 0 0 3px #1B2A4A}
+.fn-icon{font-size:20px;margin-bottom:4px}
+.fn-name{font-size:12px;font-weight:700;font-family:'JetBrains Mono',monospace}
+.fn-role{font-size:10px;margin-top:2px;opacity:.8}
+.flow-arrow{flex:1;display:flex;flex-direction:column;align-items:center;min-width:40px}
+.arrow-line{width:100%;height:2px;background:linear-gradient(90deg,#C8D8F0,#1B2A4A);position:relative}
+.arrow-line::after{content:'▶';position:absolute;right:-6px;top:-8px;color:#1B2A4A;font-size:12px}
+.arrow-label{font-size:9px;color:#7E9BD0;margin-top:4px;text-align:center;white-space:nowrap}
+
+/* node colors */
+.node-user{background:#EAF0FB;border:1.5px solid #C8D8F0}
+.node-github{background:#F0F4FC;border:1.5px solid #C8D8F0}
+.node-vercel{background:#1B2A4A;border:1.5px solid #1B2A4A;color:#fff}
+.node-vercel .fn-role{color:#7E9BD0}
+.node-html{background:#FEF3E2;border:1.5px solid #F5C88A}
+.node-react{background:#E8F5E9;border:1.5px solid #A5D6A7}
+.node-supabase{background:#E3F2FD;border:1.5px solid #90CAF9}
+.node-openai{background:#F3E5F5;border:1.5px solid #CE93D8}
+.node-func{background:#FFF8E1;border:1.5px solid #FFE082}
+
+/* ── Detail panel ── */
+.detail-panel{background:#F8F6F1;border:1px solid #E0E8F5;border-radius:10px;padding:18px;margin-bottom:24px;min-height:60px;transition:all .2s}
+.dp-title{font-size:15px;font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.dp-body{font-size:13px;color:#556688;line-height:1.8}
+.dp-code{font-family:'JetBrains Mono',monospace;font-size:11px;background:#fff;border:1px solid #E0E8F5;border-radius:6px;padding:10px 12px;margin-top:10px;line-height:1.7;color:#556688;overflow-x:auto}
+.dp-hint{font-size:11px;color:#A0AABB;font-style:italic}
+
+/* ── File dependency graph ── */
+.dep-wrap{background:#fff;border:1px solid #E0E8F5;border-radius:12px;padding:24px;margin-bottom:8px}
+.dep-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.dep-col{display:flex;flex-direction:column;gap:12px}
+.dep-col-title{font-size:10px;font-weight:700;color:#7E9BD0;letter-spacing:.08em;text-align:center;margin-bottom:4px;text-transform:uppercase}
+.dep-file{border-radius:8px;padding:10px 12px;font-size:12px;font-weight:700;font-family:'JetBrains Mono',monospace;cursor:pointer;transition:box-shadow .15s;position:relative;text-align:center}
+.dep-file:hover{box-shadow:0 2px 8px rgba(27,42,74,.15)}
+.dep-file.active{box-shadow:0 0 0 3px #1B2A4A}
+.dep-file .dep-desc{font-family:'Noto Sans JP',sans-serif;font-size:10px;font-weight:400;margin-top:3px;opacity:.8}
+.dep-arrow{font-size:11px;color:#A0AABB;text-align:center;margin:4px 0}
+
+/* ── Access flow step-by-step ── */
+.steps{display:flex;flex-direction:column;gap:0}
+.step{display:flex;gap:0;cursor:pointer}
+.step-num{width:36px;flex-shrink:0;display:flex;flex-direction:column;align-items:center}
+.step-circle{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0;border:2px solid #1B2A4A;background:#fff;color:#1B2A4A;transition:background .15s,color .15s}
+.step.active .step-circle{background:#1B2A4A;color:#fff}
+.step-line{flex:1;width:2px;background:#E0E8F5;margin:0 auto}
+.step-body{flex:1;padding:0 0 20px 14px}
+.step-title{font-size:14px;font-weight:700;margin-bottom:4px;padding-top:4px}
+.step-desc{font-size:12px;color:#556688;line-height:1.7}
+.step-file{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:11px;background:#EAF0FB;color:#1B4E7A;border-radius:4px;padding:1px 7px;margin:2px 2px 2px 0}
+.step-code{font-family:'JetBrains Mono',monospace;font-size:11px;background:#F8F6F1;border:1px solid #E0E8F5;border-radius:5px;padding:8px 10px;margin-top:6px;line-height:1.6;color:#556688}
+
+/* Legend */
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.leg{display:flex;align-items:center;gap:5px;font-size:11px;color:#556688}
+.leg-dot{width:12px;height:12px;border-radius:3px;flex-shrink:0}
+</style>
+</head>
+<body>
+
+<header>
+  <a class="back" href="../index.html">← ナレッジ一覧に戻る</a>
+  <span class="header-title">ファイル関係図 — order-tracker</span>
+</header>
+
+<div class="page-hero">
+  <h1>ファイル関係図</h1>
+  <p>URLアクセスからデータ返却まで、どのファイルがどの順番で動くかを図解</p>
+  <div class="page-meta">
+    <span class="meta-tag">💻 開発</span>
+    <span class="meta-tag">React</span>
+    <span class="meta-tag">Vercel</span>
+    <span class="meta-tag">Supabase</span>
+    <span class="meta-tag">2026-06-21</span>
+  </div>
+</div>
+
+<main>
+
+  <!-- ① アクセスの流れ -->
+  <div class="section-title">① ユーザーがURLにアクセスしたときの流れ — クリックで詳細</div>
+
+  <div class="flow-diagram">
+    <div class="flow-row">
+      <div class="flow-node node-user" id="fn-user" onclick="selectNode('user')">
+        <div class="fn-icon">👤</div>
+        <div class="fn-name">ユーザー</div>
+        <div class="fn-role">ブラウザでURL入力</div>
+      </div>
+      <div class="flow-arrow">
+        <div class="arrow-line"></div>
+        <div class="arrow-label">HTTPリクエスト</div>
+      </div>
+      <div class="flow-node node-vercel" id="fn-vercel" onclick="selectNode('vercel')">
+        <div class="fn-icon">▲</div>
+        <div class="fn-name">Vercel</div>
+        <div class="fn-role">リクエストを受け取る</div>
+      </div>
+      <div class="flow-arrow">
+        <div class="arrow-line"></div>
+        <div class="arrow-label">最初に返すファイル</div>
+      </div>
+      <div class="flow-node node-html" id="fn-index" onclick="selectNode('index')">
+        <div class="fn-icon">📄</div>
+        <div class="fn-name">index.html</div>
+        <div class="fn-role">入口ファイル</div>
+      </div>
+      <div class="flow-arrow">
+        <div class="arrow-line"></div>
+        <div class="arrow-label">scriptタグで呼び出し</div>
+      </div>
+      <div class="flow-node node-react" id="fn-main" onclick="selectNode('main')">
+        <div class="fn-icon">⚛</div>
+        <div class="fn-name">main.jsx</div>
+        <div class="fn-role">React起動</div>
+      </div>
+      <div class="flow-arrow">
+        <div class="arrow-line"></div>
+        <div class="arrow-label">App読み込み</div>
+      </div>
+      <div class="flow-node node-react" id="fn-app" onclick="selectNode('app')">
+        <div class="fn-icon">🖥</div>
+        <div class="fn-name">App.jsx</div>
+        <div class="fn-role">画面を構築・表示</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- detail panel -->
+  <div class="detail-panel" id="detail-panel">
+    <div class="dp-hint">↑ 上の図をクリックすると詳細が表示されます</div>
+  </div>
+
+  <!-- ② ファイル依存関係 -->
+  <div class="section-title">② ファイルの依存関係 — どのファイルがどのファイルを使うか</div>
+
+  <div class="dep-wrap">
+    <div class="legend">
+      <div class="leg"><div class="leg-dot" style="background:#FEF3E2;border:1px solid #F5C88A"></div>HTMLファイル</div>
+      <div class="leg"><div class="leg-dot" style="background:#E8F5E9;border:1px solid #A5D6A7"></div>Reactコンポーネント</div>
+      <div class="leg"><div class="leg-dot" style="background:#FFF8E1;border:1px solid #FFE082"></div>Vercelサーバー関数</div>
+      <div class="leg"><div class="leg-dot" style="background:#E3F2FD;border:1px solid #90CAF9"></div>外部サービス</div>
+      <div class="leg"><div class="leg-dot" style="background:#F3E5F5;border:1px solid #CE93D8"></div>AI API</div>
+    </div>
+    <div class="dep-grid">
+      <!-- 左列：入口 -->
+      <div class="dep-col">
+        <div class="dep-col-title">入口</div>
+        <div class="dep-file node-html" id="df-index" onclick="selectDepFile('index')">
+          index.html
+          <div class="dep-desc">ブラウザが最初に読む</div>
+        </div>
+        <div style="text-align:center;font-size:18px;color:#C8D8F0">↓</div>
+        <div class="dep-file node-react" id="df-main" onclick="selectDepFile('main')">
+          src/main.jsx
+          <div class="dep-desc">Reactを起動する</div>
+        </div>
+        <div style="text-align:center;font-size:18px;color:#C8D8F0">↓</div>
+        <div class="dep-file node-react" id="df-app" onclick="selectDepFile('app')" style="border:2px solid #1B2A4A">
+          src/App.jsx ⭐
+          <div class="dep-desc">全機能がここに集約</div>
+        </div>
+      </div>
+
+      <!-- 中列：App.jsxが使うもの -->
+      <div class="dep-col">
+        <div class="dep-col-title">App.jsxが使うもの</div>
+        <div class="dep-file node-react" id="df-supabasejs" onclick="selectDepFile('supabasejs')">
+          src/supabase.js
+          <div class="dep-desc">DB接続を提供</div>
+        </div>
+        <div style="text-align:center;font-size:18px;color:#C8D8F0">↓ importして使う</div>
+        <div class="dep-file node-func" id="df-ocr" onclick="selectDepFile('ocr')">
+          api/ocr.js
+          <div class="dep-desc">OCR処理（サーバー側）</div>
+        </div>
+        <div style="text-align:center;font-size:18px;color:#C8D8F0">↓ fetch('/api/ocr')</div>
+        <div class="dep-file" style="background:#F0F4FC;border:1.5px solid #C8D8F0;border-radius:8px;padding:10px 12px;font-size:12px;font-weight:700;font-family:'JetBrains Mono',monospace;text-align:center" id="df-pkg" onclick="selectDepFile('pkg')">
+          package.json
+          <div style="font-family:'Noto Sans JP',sans-serif;font-size:10px;font-weight:400;margin-top:3px;opacity:.8">使うライブラリを定義</div>
+        </div>
+      </div>
+
+      <!-- 右列：外部サービス -->
+      <div class="dep-col">
+        <div class="dep-col-title">外部サービス（クラウド）</div>
+        <div class="dep-file node-supabase" id="df-supabase-svc" onclick="selectDepFile('supabase-svc')">
+          Supabase DB
+          <div class="dep-desc">データの読み書き先</div>
+        </div>
+        <div style="text-align:center;font-size:18px;color:#C8D8F0">↑ supabase.jsが接続</div>
+        <div class="dep-file" style="background:#F0F4FC;border:1.5px solid #C8D8F0;border-radius:8px;padding:10px 12px;font-size:12px;font-weight:700;font-family:'JetBrains Mono',monospace;text-align:center" id="df-envlocal" onclick="selectDepFile('envlocal')">
+          .env.local
+          <div style="font-family:'Noto Sans JP',sans-serif;font-size:10px;font-weight:400;margin-top:3px;opacity:.8">APIキーを保管（非公開）</div>
+        </div>
+        <div style="text-align:center;font-size:18px;color:#C8D8F0">↑ キーを提供</div>
+        <div class="dep-file node-openai" id="df-openai-svc" onclick="selectDepFile('openai-svc')">
+          OpenAI API
+          <div class="dep-desc">OCRの実行エンジン</div>
+        </div>
+        <div style="text-align:center;font-size:18px;color:#C8D8F0">↑ ocr.jsが呼び出す</div>
+        <div class="dep-file" style="background:#F0F4FC;border:1.5px solid #C8D8F0;border-radius:8px;padding:10px 12px;font-size:12px;font-weight:700;font-family:'JetBrains Mono',monospace;text-align:center" id="df-vercel-env" onclick="selectDepFile('vercel-env')">
+          Vercel環境変数
+          <div style="font-family:'Noto Sans JP',sans-serif;font-size:10px;font-weight:400;margin-top:3px;opacity:.8">本番用APIキーを保管</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- dep detail -->
+  <div class="detail-panel" id="dep-detail-panel">
+    <div class="dp-hint">↑ 上のファイルをクリックすると詳細が表示されます</div>
+  </div>
+
+  <!-- ③ ステップバイステップ -->
+  <div class="section-title">③ アクセスから画面表示まで ステップバイステップ</div>
+
+  <div style="background:#fff;border:1px solid #E0E8F5;border-radius:12px;padding:24px">
+    <div class="steps">
+
+      <div class="step" id="step1" onclick="selectStep(1)">
+        <div class="step-num">
+          <div class="step-circle">1</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-body">
+          <div class="step-title">ユーザーがURLをブラウザに入力</div>
+          <div class="step-desc">
+            <code style="font-family:monospace;font-size:12px;background:#F8F6F1;padding:2px 6px;border-radius:3px">https://order-tracker-xxxx.vercel.app</code> にアクセス。<br>
+            リクエストがVercelのサーバーに届く。
+          </div>
+        </div>
+      </div>
+
+      <div class="step" id="step2" onclick="selectStep(2)">
+        <div class="step-num">
+          <div class="step-circle">2</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-body">
+          <div class="step-title">Vercelが index.html を返す</div>
+          <div class="step-desc">
+            <span class="step-file">index.html</span> が最初にブラウザに送られる。<br>
+            中身はほぼ空（div#rootとscriptタグだけ）。
+          </div>
+          <div class="step-code">&lt;div id="root"&gt;&lt;/div&gt;
+&lt;script type="module" src="/src/main.jsx"&gt;&lt;/script&gt;</div>
+        </div>
+      </div>
+
+      <div class="step" id="step3" onclick="selectStep(3)">
+        <div class="step-num">
+          <div class="step-circle">3</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-body">
+          <div class="step-title">main.jsx が読み込まれReactが起動</div>
+          <div class="step-desc">
+            <span class="step-file">src/main.jsx</span> がブラウザにダウンロードされ実行される。<br>
+            div#rootの中にApp.jsxの画面を流し込む。
+          </div>
+          <div class="step-code">ReactDOM.createRoot(document.getElementById('root'))
+  .render(&lt;App /&gt;)</div>
+        </div>
+      </div>
+
+      <div class="step" id="step4" onclick="selectStep(4)">
+        <div class="step-num">
+          <div class="step-circle">4</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-body">
+          <div class="step-title">App.jsx が画面を構築 + Supabaseに接続</div>
+          <div class="step-desc">
+            <span class="step-file">src/App.jsx</span> が読み込まれ、画面全体を描画。<br>
+            同時に <span class="step-file">src/supabase.js</span> をimportしてSupabaseに接続。<br>
+            <span class="step-file">.env.local</span>（ローカル）または <span class="step-file">Vercel環境変数</span>（本番）からAPIキーを取得。
+          </div>
+          <div class="step-code">import { supabase } from './supabase.js'
+// supabase.jsがAPIキーを読み込んで接続クライアントを作成済み</div>
+        </div>
+      </div>
+
+      <div class="step" id="step5" onclick="selectStep(5)">
+        <div class="step-num">
+          <div class="step-circle">5</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-body">
+          <div class="step-title">Supabaseからデータを取得して画面に表示</div>
+          <div class="step-desc">
+            <span class="step-file">App.jsx</span> がSupabaseのordersテーブルにデータを要求。<br>
+            受け取ったデータを画面に表示する。以降8秒ごとに自動更新。
+          </div>
+          <div class="step-code">const { data } = await supabase
+  .from('orders')
+  .select('*')
+  .order('order_date', { ascending: false })</div>
+        </div>
+      </div>
+
+      <div class="step" id="step6" onclick="selectStep(6)">
+        <div class="step-num">
+          <div class="step-circle">6</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-body">
+          <div class="step-title">【OCR時】画像を貼り付けると api/ocr.js が起動</div>
+          <div class="step-desc">
+            ユーザーがCtrl+Vで画像を貼り付け「OCR読み取り」を押すと、<br>
+            <span class="step-file">App.jsx</span> が <span class="step-file">api/ocr.js</span>（Vercelサーバー関数）に画像データを送信。<br>
+            <span class="step-file">api/ocr.js</span> がVercel環境変数からOpenAI APIキーを読み取り、OpenAIに問い合わせ。<br>
+            結果（伝票番号・日付）が <span class="step-file">App.jsx</span> に返され、フォームに自動入力される。
+          </div>
+          <div class="step-code">// App.jsx → api/ocr.js への送信
+const res = await fetch('/api/ocr', {
+  method: 'POST',
+  body: JSON.stringify({ imageBase64: base64 })
+})
+// api/ocr.js → OpenAI → 結果をApp.jsxに返す</div>
+        </div>
+      </div>
+
+      <div class="step" id="step7" onclick="selectStep(7)">
+        <div class="step-num">
+          <div class="step-circle">7</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-body" style="padding-bottom:0">
+          <div class="step-title">【登録時】Supabaseにデータを書き込む</div>
+          <div class="step-desc">
+            ユーザーが「登録する」を押すと、<span class="step-file">App.jsx</span> がSupabaseのordersテーブルにデータを書き込む。<br>
+            他の端末では8秒後に自動でデータが反映される。
+          </div>
+          <div class="step-code">await supabase.from('orders').insert({
+  slip_no: '...', order_date: '...', amount: 1000, ...
+})</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</main>
+
+<script>
+// ── Flow node detail ──────────────────────────────────────────
+const nodeData = {
+  user: {
+    title: '👤 ユーザー（ブラウザ）',
+    body: 'ChromebookやスマホのブラウザでURLにアクセスします。ブラウザはHTTPリクエストをVercelに送り、返ってきたファイルを実行して画面を表示します。ユーザーが操作するたびにApp.jsxの関数が呼ばれます。'
+  },
+  vercel: {
+    title: '▲ Vercel',
+    body: 'URLへのアクセスを受け取り、最初にindex.htmlを返します。その後ブラウザからmain.jsx・App.jsxなどのリクエストが来るたびにファイルを返します。また api/ocr.js はVercel上でサーバー関数として実行されます。GitHubにgit pushすると自動でビルド・デプロイが走ります。'
+  },
+  index: {
+    title: '📄 index.html — 入口ファイル',
+    body: 'ブラウザが最初に受け取るファイルです。中身はほぼ空で「div#root」という箱とmain.jsxを読み込むscriptタグだけが書かれています。実際の画面はmain.jsx→App.jsxが作ります。',
+    code: '<div id="root"></div>\n<script type="module" src="/src/main.jsx"></script>'
+  },
+  main: {
+    title: '⚛ src/main.jsx — React起動スクリプト',
+    body: 'index.htmlのdiv#rootの中にApp.jsxで作った画面を流し込む役割だけを持つファイルです。ほぼ変更しません。',
+    code: 'ReactDOM.createRoot(document.getElementById("root"))\n  .render(<App />)'
+  },
+  app: {
+    title: '🖥 src/App.jsx — アプリ本体（最重要）',
+    body: 'このファイル1つにすべての画面・機能が書かれています。新規登録フォーム・全件一覧・月別確認・OCR・按分計算・CSV出力・削除モーダルなど。supabase.jsをimportしてSupabaseと通信します。api/ocr.jsへのfetchも担います。',
+    code: 'import { supabase } from "./supabase.js"\n// Supabaseからデータ取得\nconst { data } = await supabase.from("orders").select("*")\n// OCRサーバー関数を呼ぶ\nconst res = await fetch("/api/ocr", { method: "POST", ... })'
+  }
+}
+
+let activeNode = null
+function selectNode(key) {
+  if (activeNode) document.getElementById('fn-' + activeNode)?.classList.remove('active')
+  activeNode = key
+  document.getElementById('fn-' + key)?.classList.add('active')
+  const d = nodeData[key]
+  document.getElementById('detail-panel').innerHTML = `
+    <div class="dp-title">${d.title}</div>
+    <div class="dp-body">${d.body}</div>
+    ${d.code ? `<div class="dp-code">${d.code}</div>` : ''}
+  `
+}
+
+// ── Dep file detail ──────────────────────────────────────────
+const depData = {
+  index: { title: '📄 index.html', body: 'ブラウザが最初に受け取る入口ファイル。div#rootとmain.jsxを読み込むscriptタグだけが書かれています。', code: '<div id="root"></div>\n<script type="module" src="/src/main.jsx"></script>' },
+  main: { title: '⚛ src/main.jsx', body: 'index.htmlのdiv#rootにApp.jsxを流し込むだけのファイル。3行のみ。', code: 'ReactDOM.createRoot(document.getElementById("root")).render(<App />)' },
+  app: { title: '🖥 src/App.jsx ⭐ 最重要', body: '全画面・全機能がここに集約。supabase.jsをimportしてDBにアクセス。api/ocr.jsをfetchでOCR実行。按分計算・CSV出力・スタンプアニメーションなど。', code: 'import { supabase } from "./supabase.js"\nimport { useState, useEffect } from "react"\n// 全機能がここに書かれている' },
+  supabasejs: { title: '🔌 src/supabase.js', body: 'SupabaseのURLとAPIキーを環境変数から読み込み、接続クライアントを作成してexportします。App.jsxはこれをimportするだけでDBを使えます。', code: 'const url = import.meta.env.VITE_SUPABASE_URL\nconst key = import.meta.env.VITE_SUPABASE_ANON_KEY\nexport const supabase = createClient(url, key)' },
+  ocr: { title: '🤖 api/ocr.js — Vercelサーバー関数', body: 'App.jsxから/api/ocrにPOSTリクエストが来るとVercel上で実行されます。Vercel環境変数からOPENAI_API_KEYを取得してOpenAIに画像を送り、伝票番号・日付を読み取って返します。APIキーがブラウザに露出しない安全な仕組みです。', code: 'const apiKey = process.env.OPENAI_API_KEY  // Vercel環境変数から取得\nconst res = await fetch("https://api.openai.com/v1/chat/completions", {\n  headers: { Authorization: `Bearer ${apiKey}` },\n  body: JSON.stringify({ model: "gpt-4o-mini", ... })\n})' },
+  pkg: { title: '📦 package.json — アプリの設計書', body: '使用するライブラリ（React・Supabase-js・Vite）の一覧とnpm run devなどのコマンド定義が書かれています。', code: '"dependencies": {\n  "@supabase/supabase-js": "^2.43.0",\n  "react": "^18.3.1"\n}' },
+  'supabase-svc': { title: '🗄 Supabase DB（外部サービス）', body: 'PostgreSQLのクラウドデータベース。ordersテーブルに伝票番号・日付・金額・案件名・按分比などを保存。supabase.jsを通じてApp.jsxから直接読み書きされます。東京リージョンで稼働中。', code: '-- ordersテーブル\ncreate table orders (\n  id bigint primary key,\n  slip_no text, order_date date,\n  amount numeric, project_name text,\n  ratio numeric, amount_allocated numeric,\n  registrant text, memo text\n)' },
+  envlocal: { title: '🔒 .env.local（ローカルのみ・GitHubにはあげない）', body: 'ローカル（Linux）環境だけにある設定ファイル。SupabaseのURLとAPIキーが書かれています。.gitignoreで除外されているためGitHubには絶対にアップされません。本番環境ではVercel環境変数が代わりに使われます。', code: 'VITE_SUPABASE_URL=https://xxxx.supabase.co\nVITE_SUPABASE_ANON_KEY=eyJ...' },
+  'openai-svc': { title: '🤖 OpenAI API（外部サービス）', body: 'gpt-4o-miniモデルが伝票画像を解析して伝票番号・発注日・案件名をJSON形式で返します。api/ocr.jsからのみ呼ばれます（ブラウザからは直接呼べない）。従量課金で1回約0.01〜0.02ドル。', code: '// api/ocr.jsからの呼び出し\nPOST https://api.openai.com/v1/chat/completions\n{\n  model: "gpt-4o-mini",\n  messages: [{ role: "user", content: [画像+テキスト] }]\n}' },
+  'vercel-env': { title: '🔑 Vercel環境変数（本番用）', body: 'Vercelの管理画面で設定する本番環境用のAPIキー。.env.localの代わりに本番サーバーで使われます。VITE_SUPABASE_URL・VITE_SUPABASE_ANON_KEY・OPENAI_API_KEYの3つが登録されています。ブラウザからは見えない安全な場所です。', code: 'VITE_SUPABASE_URL      → supabase.jsが読む\nVITE_SUPABASE_ANON_KEY → supabase.jsが読む\nOPENAI_API_KEY         → api/ocr.jsが読む' }
+}
+
+let activeDepFile = null
+function selectDepFile(key) {
+  if (activeDepFile) document.getElementById('df-' + activeDepFile)?.classList.remove('active')
+  activeDepFile = key
+  document.getElementById('df-' + key)?.classList.add('active')
+  const d = depData[key]
+  document.getElementById('dep-detail-panel').innerHTML = `
+    <div class="dp-title">${d.title}</div>
+    <div class="dp-body">${d.body}</div>
+    ${d.code ? `<div class="dp-code">${d.code}</div>` : ''}
+  `
+}
+
+// ── Step highlight ────────────────────────────────────────────
+let activeStep = null
+function selectStep(n) {
+  if (activeStep) document.getElementById('step' + activeStep)?.classList.remove('active')
+  activeStep = n
+  document.getElementById('step' + n)?.classList.add('active')
+}
+</script>
+</body>
+</html>
